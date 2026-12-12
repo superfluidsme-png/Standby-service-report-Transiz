@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRANSIZ | Standby Duty Pump Inspection Checklist (34 Pumps)</title>
+<style>
+  :root {
+    --navy: #0f2942;
+    --blue: #1d4ed8;
+    --slate: #334155;
+    --border: #94a3b8;
+    --bg: #f1f5f9;
+    --green: #16a34a;
+    --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: #0f172a;
+    font-size: 11px;
+  }
+  /* Passcode Lock Screen */
+  #lockOverlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .lock-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 28px 24px;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    text-align: center;
+  }
+  .lock-card h2 { margin: 0 0 6px; color: var(--navy); font-size: 18px; }
+  .lock-card p { margin: 0 0 18px; color: #475569; font-size: 12px; }
+  .lock-card input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 15px;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    text-align: center;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+  .lock-card button {
+    width: 100%;
+    padding: 11px;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  #lockError { color: var(--red); font-size: 12px; margin-top: 8px; min-height: 16px; }
+
+  /* Top Control Toolbar */
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5000;
+    background: #0f172a;
+    color: #fff;
+    padding: 8px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+  .toolbar-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .toolbar button, .toolbar select {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .toolbar button.primary { background: #2563eb; border-color: #2563eb; }
+  .toolbar button.success { background: #16a34a; border-color: #16a34a; }
+  .toolbar button.warn { background: #b45309; border-color: #b45309; }
+
+  /* Bulk Update Bar */
+  .bulk-bar {
+    background: #e0f2fe;
+    border-bottom: 2px solid #7dd3fc;
+    padding: 8px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 11.5px;
+  }
+  .bulk-bar label { font-weight: 700; color: #0c4a6e; display: flex; align-items: center; gap: 4px; }
+  .bulk-bar input {
+    padding: 4px 7px;
+    border: 1px solid #38bdf8;
+    border-radius: 5px;
+    font-size: 11.5px;
+    background: #fff;
+  }
+  .bulk-bar button {
+    background: #0369a1;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Sheet Container */
+  .sheets-wrap { padding: 14px; max-width: 1650px; margin: 0 auto; }
+  .sheet-card {
+    background: #fff;
+    border: 2px solid #1e293b;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    overflow-x: auto;
+  }
+  table.chk-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    min-width: 1280px;
+  }
+  table.chk-table th, table.chk-table td {
+    border: 1px solid #64748b;
+    padding: 3px 4px;
+    vertical-align: middle;
+    word-wrap: break-word;
+  }
+  .title-banner {
+    background: var(--navy);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    padding: 6px;
+    letter-spacing: 0.4px;
+  }
+  .meta-row td { background: #f8fafc; font-weight: 700; }
+  .meta-input {
+    border: none;
+    border-bottom: 1px dashed #64748b;
+    background: transparent;
+    font-weight: 700;
+    font-size: 11px;
+    color: #0f172a;
+    width: 140px;
+  }
+  .eq-header { background: #dbeafe; font-weight: 700; text-align: center; color: #1e3a8a; }
+  .eq-label { background: #f1f5f9; font-weight: 700; }
+  .eq-val { text-align: center; font-weight: 600; font-size: 10.5px; }
+  .risk-high { color: #b91c1c; font-weight: 700; }
+  .risk-vh { color: #7f1d1d; background: #fee2e2; font-weight: 800; }
+  .col-head th { background: #1e293b; color: #fff; font-size: 10px; text-align: center; }
+  .sec-row td { background: #cbd5e1; font-weight: 800; color: #0f172a; padding: 4px 6px; }
+  .chk-cell { text-align: center; padding: 1px !important; }
+  .chk-btn {
+    width: 100%;
+    height: 20px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 11px;
+  }
+  .chk-btn.active-ok { background: #dcfce7; color: #15803d; }
+  .chk-btn.active-nok { background: #fee2e2; color: #b91c1c; }
+  .chk-btn.active-na { background: #e2e8f0; color: #334155; }
+  .rem-input, .defect-input, .sign-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 10px;
+    padding: 2px;
+    font-family: inherit;
+  }
+  .sig-script {
+    font-family: 'Brush Script MT', 'Segoe Script', 'Lucida Handwriting', cursive;
+    font-size: 16px;
+    color: #1e3a8a;
+  }
+  .status-wrap { display: flex; justify-content: space-around; gap: 3px; }
+  .status-pill {
+    flex: 1;
+    border: 1px solid #94a3b8;
+    background: #f8fafc;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 3px 2px;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+  .status-pill.ready.selected { background: #16a34a; color: #fff; border-color: #15803d; }
+  .status-pill.not-ready.selected { background: #dc2626; color: #fff; border-color: #b91c1c; }
+
+  /* Geotagged Photo Cell */
+  .photo-box {
+    min-height: 115px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px dashed #64748b;
+    border-radius: 4px;
+    padding: 4px;
+    background: #f8fafc;
+    cursor: pointer;
+    position: relative;
+    text-align: center;
+  }
+  .photo-box:hover { background: #eff6ff; border-color: #2563eb; }
+  .photo-box img {
+    max-width: 100%;
+    max-height: 135px;
+    object-fit: contain;
+    border-radius: 3px;
+    display: none;
+  }
+  .photo-actions {
+    display: flex;
+    gap: 4px;
+    margin-top: 3px;
+  }
+  .photo-mini-btn {
+    font-size: 9px;
+    padding: 2px 5px;
+    border-radius: 3px;
+    border: 1px solid #94a3b8;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  /* Floating Cloud Sync Bar */
+  #cloudSyncBar {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    z-index: 9000;
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 12px;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+  }
+  #cloudSyncBar select, #cloudSyncBar button {
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  #cloudSyncBar select { background: #1e293b; color: #fff; border: 1px solid #334155; max-width: 165px; }
+  #cloudSyncBar button { border: none; cursor: pointer; color: #fff; }
+
+  @media print {
+    @page { size: A4 landscape; margin: 6mm; }
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .sheets-wrap { padding: 0; max-width: none; }
+    .sheet-card {
+      box-shadow: none;
+      border: 1.5px solid #000;
+      margin-bottom: 0;
+      page-break-after: always;
+      break-after: page;
+    }
+    .sheet-card:last-child { page-break-after: auto; }
+    table.chk-table { min-width: 100%; font-size: 8.5px; }
+    .photo-box { border: 1px solid #94a3b8; min-height: 90px; }
+    .photo-box img { max-height: 105px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TEAM PASSCODE LOCK OVERLAY -->
+<div id="lockOverlay" class="no-print">
+  <div class="lock-card">
+    <h2>TRANSIZ Field Inspection</h2>
+    <p>Emergency Rain Dewatering Pumps — Abu Dhabi<br>Enter team passcode to access the 34-pump checklist.</p>
+    <input type="password" id="passcodeInput" placeholder="•••••••" onkeydown="if(event.key==='Enter') unlockApp()">
+    <button type="button" onclick="unlockApp()">Unlock Checklist</button>
+    <div id="lockError"></div>
+  </div>
+</div>
+
+<!-- TOP TOOLBAR -->
+<div class="toolbar no-print">
+  <div class="toolbar-group">
+    <strong>TRANSIZ | 34-Pump Inspection</strong>
+    <select id="sheetFilter" onchange="filterSheets(this.value)">
+      <option value="all">Show All 7 Sheets (34 Pumps)</option>
+      <option value="1">Sheet 1 (Pumps 1–5)</option>
+      <option value="2">Sheet 2 (Pumps 6–10)</option>
+      <option value="3">Sheet 3 (Pumps 11–15)</option>
+      <option value="4">Sheet 4 (Pumps 16–20)</option>
+      <option value="5">Sheet 5 (Pumps 21–25)</option>
+      <option value="6">Sheet 6 (Pumps 26–30)</option>
+      <option value="7">Sheet 7 (Pumps 31–34)</option>
+    </select>
+    <label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer;">
+      <input type="checkbox" id="stampGpsToggle" checked> Auto-Stamp GPS & Date on Photos
+    </label>
+  </div>
+  <div class="toolbar-group">
+    <button type="button" class="success" onclick="markAllVisibleOk()">Mark Visible OK</button>
+    <button type="button" onclick="exportJsonBackup()">Export JSON</button>
+    <button type="button" onclick="document.getElementById('importJsonFile').click()">Import JSON</button>
+    <input type="file" id="importJsonFile" accept=".json" style="display:none" onchange="importJsonBackup(event)">
+    <button type="button" class="primary" onclick="window.print()">Print / Save PDF</button>
+    <button type="button" class="warn" onclick="lockApp()">Lock</button>
+  </div>
+</div>
+
+<!-- BULK UPDATE BAR -->
+<div class="bulk-bar no-print">
+  <strong>Bulk Apply to All 7 Sheets:</strong>
+  <label>Report No.: <input type="text" id="bulkReportNo" value="TRZ-SDP-2026-001" style="width:135px;"></label>
+  <label>Date: <input type="date" id="bulkDate"></label>
+  <label>Full Name: <input type="text" id="bulkFullName" value="Akash-Jince-Ali" style="width:140px;"></label>
+  <label>Signature: <input type="text" id="bulkSignature" value="Akash / Jince / Ali" class="sig-script" style="width:145px;"></label>
+  <button type="button" onclick="applyBulkFields()">Apply to All Sheets</button>
+</div>
+
+<!-- ALL 7 INSPECTION SHEETS -->
+<div class="sheets-wrap" id="sheetsContainer"></div>
+
+<!-- GOOGLE SHEETS CLOUD SYNC BAR -->
+<div id="cloudSyncBar" class="no-print">
+  <strong style="color:#38bdf8;">Cloud Sync:</strong>
+  <select id="cloudReportList">
+    <option value="">-- Saved Reports --</option>
+  </select>
+  <button type="button" onclick="loadReportFromCloud()" style="background:#0284c7;">Load Report</button>
+  <button type="button" onclick="saveReportToCloud()" style="background:#16a34a;">Save to Cloud</button>
+  <button type="button" onclick="configureWebAppUrl()" title="Set Web App URL" style="background:#334155;">⚙️</button>
+  <span id="cloudStatusText" style="color:#94a3b8;">Ready</span>
+</div>
+
+<script>
+  // =========================================================
+  // 1. CONFIGURATION (EDIT PASSCODE OR WEB APP URL HERE)
+  // =========================================================
+  const TEAM_PASSCODE = "TRZ2026";
+  const DEFAULT_WEB_APP_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+  const STORAGE_KEY = "transiz_pump_inspection_v2";
+
+  const SHEETS_DATA = [{"sheetNo": 1, "zoneHeader": "Zone 1 - Shahama / KIZAD", "pumps": [{"num": "Pump 1 of 34", "id": "ADM008-P1", "site": "ADM008 (8\"x4)-M", "zone": "Zone 1 Shahama / KIZAD", "risk": "8\" / Medium", "gps": "24.730388 N, 54.779303 E"}, {"num": "Pump 2 of 34", "id": "ADM008-P2", "site": "ADM008 (8\"x4)-M", "zone": "Zone 1 Shahama / KIZAD", "risk": "8\" / Medium", "gps": "24.730388 N, 54.779303 E"}, {"num": "Pump 3 of 34", "id": "ADM008-P3", "site": "ADM008 (8\"x4)-M", "zone": "Zone 1 Shahama / KIZAD", "risk": "8\" / Medium", "gps": "24.730388 N, 54.779303 E"}, {"num": "Pump 4 of 34", "id": "ADM008-P4", "site": "ADM008 (8\"x4)-M", "zone": "Zone 1 Shahama / KIZAD", "risk": "8\" / Medium", "gps": "24.730388 N, 54.779303 E"}, {"num": "Pump 5 of 34", "id": "ADM158-P1", "site": "ADM158 (8\"x2)-H", "zone": "Zone 1 Shahama / KIZAD", "risk": "8\" / High", "gps": "24.689958 N, 54.776657 E"}]}, {"sheetNo": 2, "zoneHeader": "Zone 1 - Shahama / KIZAD", "pumps": [{"num": "Pump 6 of 34", "id": "ADM158-P2", "site": "ADM158 (8\"x2)-H", "zone": "Zone 1 Shahama / KIZAD", "risk": "8\" / High", "gps": "24.689958 N, 54.776657 E"}, {"num": "Pump 7 of 34", "id": "ADM149-P1", "site": "ADM149 (8\"x2)-H", "zone": "Zone 1 Shahama / KIZAD", "risk": "8\" / High", "gps": "24.695917 N, 54.781395 E"}, {"num": "Pump 8 of 34", "id": "ADM149-P2", "site": "ADM149 (8\"x2)-H", "zone": "Zone 1 Shahama / KIZAD", "risk": "8\" / High", "gps": "24.695917 N, 54.781395 E"}, {"num": "Pump 9 of 34", "id": "HS-178-P1", "site": "Hotspot-178 (8\"x3)-H", "zone": "Zone 1 - Shahama / KIZAD", "risk": "8\" / High", "gps": "24.413518 N, 54.639111 E"}, {"num": "Pump 10 of 34", "id": "HS-178-P2", "site": "Hotspot-178 (8\"x3)-H", "zone": "Zone 1 - Shahama / KIZAD", "risk": "8\" / High", "gps": "24.413518 N, 54.639111 E"}]}, {"sheetNo": 3, "zoneHeader": "Zone 1 (P-11) & Zone 2 (P-12 to P-15)", "pumps": [{"num": "Pump 11 of 34", "id": "HS-178-P3", "site": "Hotspot-178 (8\"x3)-H", "zone": "Zone 1 - Shahama / KIZAD", "risk": "8\" / High", "gps": "24.413518 N, 54.639111 E"}, {"num": "Pump 12 of 34", "id": "ADM140-P1", "site": "ADM140 (12\"x3)-VH", "zone": "Zone 2 - Shabiya / Mazyad Mall", "risk": "12\" / Very High", "gps": "24.439850 N, 54.621575 E"}, {"num": "Pump 13 of 34", "id": "ADM140-P2", "site": "ADM140 (12\"x3)-VH", "zone": "Zone 2 - Shabiya / Mazyad Mall", "risk": "12\" / Very High", "gps": "24.439850 N, 54.621575 E"}, {"num": "Pump 14 of 34", "id": "ADM140-P3", "site": "ADM140 (12\"x3)-VH", "zone": "Zone 2 - Shabiya / Mazyad Mall", "risk": "12\" / Very High", "gps": "24.439850 N, 54.621575 E"}, {"num": "Pump 15 of 34", "id": "ADM486-P1", "site": "ADM486 (8\"x1)-M x3 locations", "zone": "Zone 2 - Shabiya / Mazyad Mall", "risk": "8\" / Medium", "gps": "24.387500 N, 54.524700 E"}]}, {"sheetNo": 4, "zoneHeader": "Zone 2 - Shabiya / Mazyad Mall", "pumps": [{"num": "Pump 16 of 34", "id": "ADM486-P2", "site": "ADM486 (8\"x1)-M x3 locations", "zone": "Zone 2 - Shabiya / Mazyad Mall", "risk": "8\" / Medium", "gps": "24.386779 N, 54.524594 E"}, {"num": "Pump 17 of 34", "id": "ADM486-P3", "site": "ADM486 (8\"x1)-M x3 locations", "zone": "Zone 2 - Shabiya / Mazyad Mall", "risk": "8\" / Medium", "gps": "24.385576 N, 54.524601 E"}, {"num": "Pump 18 of 34", "id": "ADM094-P1", "site": "ADM094 (12\"x1)-VH", "zone": "Zone 2 - Shabiya / Mazyad Mall", "risk": "12\" / Very High", "gps": "24.385685 N, 54.542329 E"}, {"num": "Pump 19 of 34", "id": "PHS-178-P1", "site": "Previous Hotspot-178 (8\"x1)-H", "zone": "Zone 2 - Shabiya / Mazyad Mall", "risk": "8\" / High", "gps": "24.385860 N, 54.543869 E"}, {"num": "Pump 20 of 34", "id": "ADM221-P1", "site": "ADM221 (12\"x1)-H", "zone": "Zone 2 - Shabiya / Mazyad Mall", "risk": "12\" / High", "gps": "24.373809 N, 54.535961 E"}]}, {"sheetNo": 5, "zoneHeader": "Zone 2 (P-21 to P-24) & Zone 3 (P-25)", "pumps": [{"num": "Pump 21 of 34", "id": "ADM223-P1", "site": "ADM223 (12\"x1)-H x2 locations", "zone": "Zone 2 - Shabiya / Mazyad Mall", "risk": "12\" / High", "gps": "24.360318 N, 54.536749 E"}, {"num": "Pump 22 of 34", "id": "ADM223-P2", "site": "ADM223 (12\"x1)-H x2 locations", "zone": "Zone 2 - Shabiya / Mazyad Mall", "risk": "12\" / High", "gps": "24.356369 N, 54.536824 E"}, {"num": "Pump 23 of 34", "id": "ADM226-P1", "site": "ADM226 (8\"x1)-M x2 locations", "zone": "Zone 2 - Shabiya / Mazyad Mall", "risk": "8\" / Medium", "gps": "24.347334 N, 54.534737 E"}, {"num": "Pump 24 of 34", "id": "ADM226-P2", "site": "ADM226 (8\"x1)-M x2 locations", "zone": "Zone 2 - Shabiya / Mazyad Mall", "risk": "8\" / Medium", "gps": "24.347246 N, 54.532547 E"}, {"num": "Pump 25 of 34", "id": "ADM108-P1", "site": "ADM108 (8\"x1)-M", "zone": "Zone 3 - MBZ City", "risk": "8\" / Medium", "gps": "24.333886 N, 54.538874 E"}]}, {"sheetNo": 6, "zoneHeader": "Zone 3 - MBZ City", "pumps": [{"num": "Pump 26 of 34", "id": "ADM230-P1", "site": "ADM230 (8\"x1)-M", "zone": "Zone 3 - MBZ City", "risk": "8\" / Medium", "gps": "24.329006 N, 54.539119 E"}, {"num": "Pump 27 of 34", "id": "ADM231-P1", "site": "ADM231 (8\"x1)-M", "zone": "Zone 3 - MBZ City", "risk": "8\" / Medium", "gps": "24.325399 N, 54.539336 E"}, {"num": "Pump 28 of 34", "id": "HS198-199-P1", "site": "Network Support (HS #198-199) (12\"x1)-VH", "zone": "Zone 3 - MBZ City", "risk": "12\" / Very High", "gps": "24.313472 N, 54.594378 E"}, {"num": "Pump 29 of 34", "id": "ADM240-244-P1", "site": "ADM (240,241,242,243,244,115) (12\"x2)-M", "zone": "Zone 3 - MBZ City", "risk": "12\" / Medium", "gps": "24.300252 N, 54.584894 E"}, {"num": "Pump 30 of 34", "id": "ADM240-244-P2", "site": "ADM (240,241,242,243,244,115) (12\"x2)-M", "zone": "Zone 3 - MBZ City", "risk": "12\" / Medium", "gps": "24.300252 N, 54.584894 E"}]}, {"sheetNo": 7, "zoneHeader": "Zone 3 (P-31 to P-34) & All Zones (P-35)", "pumps": [{"num": "Pump 31 of 34", "id": "ADM245-246-P1", "site": "ADM (245,246) (12\"x2)-M", "zone": "Zone 3 - MBZ City", "risk": "12\" / Medium", "gps": "24.304382 N, 54.594778 E"}, {"num": "Pump 32 of 34", "id": "ADM245-246-P2", "site": "ADM (245,246) (12\"x2)-M", "zone": "Zone 3 - MBZ City", "risk": "12\" / Medium", "gps": "24.304382 N, 54.594778 E"}, {"num": "Pump 33 of 34", "id": "ADM235-238-P1", "site": "ADM (235,236,237,238,120) (12\"x2)-M", "zone": "Zone 3 - MBZ City", "risk": "12\" / Medium", "gps": "24.293285 N, 54.564304 E"}, {"num": "Pump 34 of 34", "id": "ADM235-238-P2", "site": "ADM (235,236,237,238,120) (12\"x2)-M", "zone": "Zone 3 - MBZ City", "risk": "12\" / Medium", "gps": "24.293285 N, 54.564304 E"}, null]}];
+  const CHECKLIST_SECTIONS = [["SECTION A: GENERAL", [["1", "Pump position, ID & 'Ready' tag", "Correct pump, tag intact"], ["2", "Skid, canopy, guards & wheel chocks", "No damage, guards fitted"], ["3", "Tampering / theft / vandalism", "None found"]]], ["SECTION B: ENGINE & FLUIDS", [["4", "Oil / fuel / coolant leaks", "No visible leaks"], ["5", "Engine oil level", "Within OEM min-max"], ["6", "Coolant level", "Within OEM min-max"], ["7", "Air / fuel / oil filters", "Clean, no blockage"], ["8", "Diesel Available", "25 % above"]]], ["SECTION C: BATTERY", [["8b", "Battery terminals & condition", "Clean, tight, no corrosion"], ["9", "Battery voltage", ">= 12.4 V (record V)"]]], ["SECTION D: HOSES & DISCHARGE", [["10", "Suction hose / strainer / HDPE", "No cracks, strainer clean"], ["11", "Discharge layflat hose & coupling", "No cuts/leaks, secured"], ["12", "Discharge point / outfall", "Clear, no back-flow risk"]]], ["SECTION E: WEEKLY TEST RUN", [["13", "Test run carried out", "completed (Run: __ min)"], ["14", "Engine start", "Within 3 (Attempts: __)"], ["15", "Oil pressure & engine temp", "Within OEM range"], ["16", "Noise / smoke / vibration", "Normal running"], ["17", "Priming & discharge flow", "Primes, steady flow"], ["18", "Safety device / emergency stop", "Trip correctly"]]]];
+
+  // =========================================================
+  // 2. PASSCODE LOCK LOGIC
+  // =========================================================
+  function checkLockState() {
+    if (sessionStorage.getItem("trz_unlocked") === "true") {
+      document.getElementById("lockOverlay").style.display = "none";
+    }
+  }
+  function unlockApp() {
+    const val = document.getElementById("passcodeInput").value.trim();
+    if (val === TEAM_PASSCODE) {
+      sessionStorage.setItem("trz_unlocked", "true");
+      document.getElementById("lockOverlay").style.display = "none";
+      document.getElementById("lockError").textContent = "";
+    } else {
+      document.getElementById("lockError").textContent = "Incorrect passcode. Please try again.";
+    }
+  }
+  function lockApp() {
+    sessionStorage.removeItem("trz_unlocked");
+    document.getElementById("passcodeInput").value = "";
+    document.getElementById("lockOverlay").style.display = "flex";
+  }
+
+  // =========================================================
+  // 3. STATE MANAGEMENT
+  // =========================================================
+  let appState = {
+    sheets: {},   // sheetNo -> { reportNo, date, techName, techSig, techDate, clientName, clientSig, clientDate }
+    checks: {},   // pumpId_itemId -> "OK" | "NOK" | "NA" | ""
+    remarks: {},  // pumpId_itemId -> string
+    status: {},   // pumpId -> "READY" | "NOT READY" | ""
+    defects: {},  // pumpId -> string
+    photos: {}    // pumpId -> dataURL or Drive URL
+  };
+
+  function loadLocalState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        appState = Object.assign(appState, parsed);
+      }
+    } catch (e) { console.warn("Failed to load local state:", e); }
+  }
+
+  function saveLocalState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    } catch (e) {
+      alert("Browser storage is full due to high-resolution photos. Please use 'Save to Cloud' or 'Export JSON'.");
+    }
+  }
+
+  // =========================================================
+  // 4. RENDER ALL 7 SHEETS
+  // =========================================================
+  function renderSheets() {
+    const container = document.getElementById("sheetsContainer");
+    container.innerHTML = "";
+
+    SHEETS_DATA.forEach(sheet => {
+      const sNo = sheet.sheetNo;
+      const sMeta = appState.sheets[sNo] || {};
+      const card = document.createElement("div");
+      card.className = "sheet-card";
+      card.dataset.sheet = sNo;
+
+      // Build column group widths: #, Check Item, Criteria + 5 pump blocks (each 4 cols: OK, NOK, NA, Remarks)
+      let colgroup = `<colgroup>
+        <col style="width:26px;">
+        <col style="width:155px;">
+        <col style="width:125px;">`;
+      for (let p = 0; p < 5; p++) {
+        colgroup += `<col style="width:28px;"><col style="width:30px;"><col style="width:28px;"><col style="width:105px;">`;
+      }
+      colgroup += `</colgroup>`;
+
+      let html = `<table class="chk-table">${colgroup}
+        <tr><td colspan="23" class="title-banner">TRANSIZ | STANDBY DUTY - PUMP INSPECTION CHECKLIST | Emergency Rain Dewatering Pumps - Abu Dhabi (Sheet ${sNo} of 7)</td></tr>
+        <tr class="meta-row">
+          <td colspan="6">REPORT NO.: <input class="meta-input sheet-report" data-sheet="${sNo}" value="${escapeAttr(sMeta.reportNo || 'TRZ-SDP-2026-001')}" oninput="updateSheetMeta(${sNo}, 'reportNo', this.value)"></td>
+          <td colspan="7">INSPECTION DATE: <input type="date" class="meta-input sheet-date" data-sheet="${sNo}" value="${escapeAttr(sMeta.date || '')}" oninput="updateSheetMeta(${sNo}, 'date', this.value)"></td>
+          <td colspan="10">ZONE: ${sheet.zoneHeader}</td>
+        </tr>
+        <tr>
+          <td colspan="3" class="eq-header">EQUIPMENT DETAILS</td>
+          ${sheet.pumps.map(p => `<td colspan="4" class="eq-header">${p ? p.num : 'Spare / N/A'}</td>`).join("")}
+        </tr>
+        <tr>
+          <td colspan="3" class="eq-label">Pump ID / Plant No.</td>
+          ${sheet.pumps.map(p => `<td colspan="4" class="eq-val">${p ? p.id : '-'}</td>`).join("")}
+        </tr>
+        <tr>
+          <td colspan="3" class="eq-label">Site / Location Name</td>
+          ${sheet.pumps.map(p => `<td colspan="4" class="eq-val">${p ? p.site : '-'}</td>`).join("")}
+        </tr>
+        <tr>
+          <td colspan="3" class="eq-label">Zone</td>
+          ${sheet.pumps.map(p => `<td colspan="4" class="eq-val">${p ? p.zone : '-'}</td>`).join("")}
+        </tr>
+        <tr>
+          <td colspan="3" class="eq-label">Pump Size / Risk Category</td>
+          ${sheet.pumps.map(p => {
+            if (!p) return `<td colspan="4" class="eq-val">-</td>`;
+            const cls = p.risk.includes("Very High") ? "risk-vh" : (p.risk.includes("High") ? "risk-high" : "");
+            return `<td colspan="4" class="eq-val ${cls}">${p.risk}</td>`;
+          }).join("")}
+        </tr>
+        <tr>
+          <td colspan="3" class="eq-label">GPS Coordinates</td>
+          ${sheet.pumps.map(p => `<td colspan="4" class="eq-val" style="font-size:9.5px;">${p ? p.gps : '-'}</td>`).join("")}
+        </tr>
+        <tr class="col-head">
+          <th>#</th>
+          <th>CHECK ITEM</th>
+          <th>ACCEPTANCE CRITERIA</th>
+          ${sheet.pumps.map(() => `<th>OK</th><th>NOK</th><th>N/A</th><th>Remarks</th>`).join("")}
+        </tr>`;
+
+      // Checklist Sections A-E
+      CHECKLIST_SECTIONS.forEach(([secTitle, items]) => {
+        html += `<tr class="sec-row"><td colspan="23">${secTitle}</td></tr>`;
+        items.forEach(([num, label, crit]) => {
+          const dispNum = num === "8b" ? "8" : num;
+          html += `<tr>
+            <td style="text-align:center;font-weight:700;">${dispNum}</td>
+            <td>${label}</td>
+            <td style="color:#334155;">${crit}</td>`;
+
+          sheet.pumps.forEach(p => {
+            if (!p) {
+              html += `<td colspan="4" style="background:#f1f5f9;"></td>`;
+              return;
+            }
+            const cKey = `${p.id}_${num}`;
+            const val = appState.checks[cKey] || "";
+            const rem = appState.remarks[cKey] || "";
+            html += `
+              <td class="chk-cell"><button type="button" class="chk-btn ${val==='OK'?'active-ok':''}" onclick="toggleCheck('${p.id}','${num}','OK')">${val==='OK'?'✓':''}</button></td>
+              <td class="chk-cell"><button type="button" class="chk-btn ${val==='NOK'?'active-nok':''}" onclick="toggleCheck('${p.id}','${num}','NOK')">${val==='NOK'?'✗':''}</button></td>
+              <td class="chk-cell"><button type="button" class="chk-btn ${val==='NA'?'active-na':''}" onclick="toggleCheck('${p.id}','${num}','NA')">${val==='NA'?'—':''}</button></td>
+              <td><input class="rem-input" value="${escapeAttr(rem)}" placeholder="..." oninput="updateRemark('${p.id}','${num}',this.value)"></td>`;
+          });
+          html += `</tr>`;
+        });
+      });
+
+      // PUMP STATUS ROW
+      html += `<tr>
+        <td colspan="3" class="eq-label">PUMP STATUS</td>
+        ${sheet.pumps.map(p => {
+          if (!p) return `<td colspan="4" style="background:#f1f5f9;"></td>`;
+          const st = appState.status[p.id] || "";
+          return `<td colspan="4">
+            <div class="status-wrap">
+              <button type="button" class="status-pill ready ${st==='READY'?'selected':''}" onclick="setPumpStatus('${p.id}','READY')">[ ${st==='READY'?'✓':' '} ] READY</button>
+              <button type="button" class="status-pill not-ready ${st==='NOT READY'?'selected':''}" onclick="setPumpStatus('${p.id}','NOT READY')">[ ${st==='NOT READY'?'✓':' '} ] NOT READY</button>
+            </div>
+          </td>`;
+        }).join("")}
+      </tr>`;
+
+      // PHOTO REF. (GEOTAGGED) ROW
+      html += `<tr>
+        <td colspan="3" class="eq-label">Photo Ref. (geotagged)<br><span style="font-weight:400;font-size:9.5px;color:#475569;">Click cell to upload/capture photo</span></td>
+        ${sheet.pumps.map(p => {
+          if (!p) return `<td colspan="4" style="background:#f1f5f9;"></td>`;
+          const photoSrc = appState.photos[p.id] || "";
+          return `<td colspan="4" data-pump-id="${p.id}">
+            <div class="photo-box" onclick="triggerPhotoUpload('${p.id}')">
+              <img id="img_${p.id}" src="${escapeAttr(photoSrc)}" style="${photoSrc ? 'display:block;' : 'display:none;'}">
+              <span id="lbl_${p.id}" style="${photoSrc ? 'display:none;' : 'display:block;'}color:#475569;font-size:10px;">📷 Upload Photo<br>(${p.id})</span>
+              <input type="file" id="file_${p.id}" accept="image/*" style="display:none" onclick="event.stopPropagation()" onchange="handlePhotoFile(event, '${p.id}', '${escapeAttr(p.site)}', '${escapeAttr(p.gps)}', ${sNo})">
+            </div>
+            <div class="photo-actions no-print" style="${photoSrc ? 'display:flex;' : 'display:none;'}" id="act_${p.id}">
+              <button type="button" class="photo-mini-btn" onclick="triggerPhotoUpload('${p.id}')">Replace</button>
+              <button type="button" class="photo-mini-btn" style="color:#b91c1c;" onclick="removePhoto('${p.id}')">Remove</button>
+            </div>
+          </td>`;
+        }).join("")}
+      </tr>`;
+
+      // DEFECTS / ACTION TAKEN ROW
+      html += `<tr>
+        <td colspan="3" class="eq-label">Defects / Action Taken</td>
+        ${sheet.pumps.map(p => {
+          if (!p) return `<td colspan="4" style="background:#f1f5f9;"></td>`;
+          const defVal = appState.defects[p.id] || "";
+          return `<td colspan="4"><textarea class="defect-input" rows="2" placeholder="Enter defects or action taken..." oninput="updateDefect('${p.id}', this.value)">${escapeHtml(defVal)}</textarea></td>`;
+        }).join("")}
+      </tr>`;
+
+      // SIGN-OFF FOOTER
+      html += `
+        <tr class="col-head">
+          <th colspan="6">ROLE / DESIGNATION</th>
+          <th colspan="7">FULL NAME</th>
+          <th colspan="6">SIGNATURE</th>
+          <th colspan="4">DATE</th>
+        </tr>
+        <tr>
+          <td colspan="6" style="font-weight:700;">Inspected by (Pump Technician) / Verified by (Technical Supervisor)</td>
+          <td colspan="7"><input class="sign-input sheet-fullname" data-sheet="${sNo}" value="${escapeAttr(sMeta.techName || 'Akash-Jince-Ali')}" oninput="updateSheetMeta(${sNo}, 'techName', this.value)"></td>
+          <td colspan="6"><input class="sign-input sig-script sheet-signature" data-sheet="${sNo}" value="${escapeAttr(sMeta.techSig || 'Akash / Jince / Ali')}" oninput="updateSheetMeta(${sNo}, 'techSig', this.value)"></td>
+          <td colspan="4"><input type="date" class="sign-input sheet-sigdate" data-sheet="${sNo}" value="${escapeAttr(sMeta.techDate || sMeta.date || '')}" oninput="updateSheetMeta(${sNo}, 'techDate', this.value)"></td>
+        </tr>
+        <tr>
+          <td colspan="6" style="font-weight:700;">Client Representative</td>
+          <td colspan="7"><input class="sign-input" value="${escapeAttr(sMeta.clientName || '')}" placeholder="Client Name" oninput="updateSheetMeta(${sNo}, 'clientName', this.value)"></td>
+          <td colspan="6"><input class="sign-input sig-script" value="${escapeAttr(sMeta.clientSig || '')}" placeholder="Signature" oninput="updateSheetMeta(${sNo}, 'clientSig', this.value)"></td>
+          <td colspan="4"><input type="date" class="sign-input" value="${escapeAttr(sMeta.clientDate || '')}" oninput="updateSheetMeta(${sNo}, 'clientDate', this.value)"></td>
+        </tr>
+      </table>`;
+
+      card.innerHTML = html;
+      container.appendChild(card);
+    });
+  }
+
+  // =========================================================
+  // 5. INTERACTIVE FIELD & BULK UPDATE HANDLERS
+  // =========================================================
+  function updateSheetMeta(sheetNo, key, val) {
+    if (!appState.sheets[sheetNo]) appState.sheets[sheetNo] = {};
+    appState.sheets[sheetNo][key] = val;
+    saveLocalState();
+  }
+
+  function applyBulkFields() {
+    const rep = document.getElementById("bulkReportNo").value.trim();
+    const dt = document.getElementById("bulkDate").value;
+    const name = document.getElementById("bulkFullName").value.trim();
+    const sig = document.getElementById("bulkSignature").value.trim();
+
+    SHEETS_DATA.forEach(s => {
+      const sNo = s.sheetNo;
+      if (!appState.sheets[sNo]) appState.sheets[sNo] = {};
+      if (rep) appState.sheets[sNo].reportNo = rep;
+      if (dt) {
+        appState.sheets[sNo].date = dt;
+        appState.sheets[sNo].techDate = dt;
+      }
+      if (name) appState.sheets[sNo].techName = name;
+      if (sig) appState.sheets[sNo].techSig = sig;
+    });
+
+    saveLocalState();
+    renderSheets();
+    filterSheets(document.getElementById("sheetFilter").value);
+    setCloudStatus("Bulk applied to 7 sheets", "#38bdf8");
+  }
+
+  function toggleCheck(pumpId, itemNum, choice) {
+    const key = `${pumpId}_${itemNum}`;
+    appState.checks[key] = (appState.checks[key] === choice) ? "" : choice;
+    saveLocalState();
+    renderSheets();
+    filterSheets(document.getElementById("sheetFilter").value);
+  }
+
+  function updateRemark(pumpId, itemNum, val) {
+    appState.remarks[`${pumpId}_${itemNum}`] = val;
+    saveLocalState();
+  }
+
+  function setPumpStatus(pumpId, status) {
+    appState.status[pumpId] = (appState.status[pumpId] === status) ? "" : status;
+    saveLocalState();
+    renderSheets();
+    filterSheets(document.getElementById("sheetFilter").value);
+  }
+
+  function updateDefect(pumpId, val) {
+    appState.defects[pumpId] = val;
+    saveLocalState();
+  }
+
+  function markAllVisibleOk() {
+    const filter = document.getElementById("sheetFilter").value;
+    SHEETS_DATA.forEach(s => {
+      if (filter !== "all" && String(s.sheetNo) !== filter) return;
+      s.pumps.forEach(p => {
+        if (!p) return;
+        CHECKLIST_SECTIONS.forEach(([, items]) => {
+          items.forEach(([num]) => {
+            appState.checks[`${p.id}_${num}`] = "OK";
+          });
+        });
+        if (!appState.status[p.id]) appState.status[p.id] = "READY";
+      });
+    });
+    saveLocalState();
+    renderSheets();
+    filterSheets(filter);
+  }
+
+  function filterSheets(val) {
+    document.querySelectorAll(".sheet-card").forEach(card => {
+      card.style.display = (val === "all" || card.dataset.sheet === val) ? "block" : "none";
+    });
+  }
+
+  // =========================================================
+  // 6. PHOTO UPLOAD, RESIZE & GPS WATERMARK STAMPING
+  // =========================================================
+  function triggerPhotoUpload(pumpId) {
+    document.getElementById(`file_${pumpId}`).click();
+  }
+
+  function removePhoto(pumpId) {
+    delete appState.photos[pumpId];
+    saveLocalState();
+    renderSheets();
+    filterSheets(document.getElementById("sheetFilter").value);
+  }
+
+  function handlePhotoFile(event, pumpId, site, gps, sheetNo) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const maxW = 720;
+        const scale = Math.min(1, maxW / img.width);
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+
+        if (document.getElementById("stampGpsToggle").checked) {
+          const sMeta = appState.sheets[sheetNo] || {};
+          const dtStr = sMeta.date || document.getElementById("bulkDate").value || new Date().toISOString().slice(0, 10);
+          const barH = 34;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+          ctx.fillRect(0, h - barH, w, barH);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 11px Arial, sans-serif";
+          ctx.fillText(`${pumpId} | ${site}`, 8, h - 19);
+          ctx.font = "10px Arial, sans-serif";
+          ctx.fillStyle = "#93c5fd";
+          ctx.fillText(`GPS: ${gps}  |  Date: ${dtStr}`, 8, h - 6);
+        }
+
+        appState.photos[pumpId] = canvas.toDataURL("image/jpeg", 0.78);
+        saveLocalState();
+        renderSheets();
+        filterSheets(document.getElementById("sheetFilter").value);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // =========================================================
+  // 7. LOCAL JSON BACKUP & RESTORE
+  // =========================================================
+  function exportJsonBackup() {
+    const rep = (appState.sheets[1] && appState.sheets[1].reportNo) || "TRZ-SDP-2026-001";
+    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${rep}_Backup.json`;
+    a.click();
+  }
+
+  function importJsonBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        appState = Object.assign(appState, imported);
+        saveLocalState();
+        renderSheets();
+        filterSheets(document.getElementById("sheetFilter").value);
+        setCloudStatus("JSON imported", "#4ade80");
+      } catch (err) {
+        alert("Invalid JSON backup file.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // =========================================================
+  // 8. GOOGLE SHEETS & DRIVE CLOUD SYNC
+  // =========================================================
+  function getWebAppUrl() {
+    return localStorage.getItem("trz_cloud_webapp_url") || DEFAULT_WEB_APP_URL;
+  }
+
+  function configureWebAppUrl() {
+    const current = getWebAppUrl();
+    const input = prompt("Paste your Google Apps Script Web App URL:", current.startsWith("http") ? current : "");
+    if (input && input.trim().startsWith("http")) {
+      localStorage.setItem("trz_cloud_webapp_url", input.trim());
+      setCloudStatus("URL saved", "#4ade80");
+      refreshCloudReportList();
+    }
+  }
+
+  function setCloudStatus(msg, color = "#94a3b8") {
+    const el = document.getElementById("cloudStatusText");
+    if (el) { el.textContent = msg; el.style.color = color; }
+  }
+
+  function buildSummaryRows() {
+    const rows = [];
+    SHEETS_DATA.forEach(s => {
+      const sMeta = appState.sheets[s.sheetNo] || {};
+      s.pumps.forEach(p => {
+        if (!p) return;
+        rows.push({
+          pumpNum: p.num,
+          pumpId: p.id,
+          site: p.site,
+          zone: p.zone,
+          status: appState.status[p.id] || "",
+          defects: appState.defects[p.id] || "",
+          signOff: sMeta.techName || "Akash-Jince-Ali"
+        });
+      });
+    });
+    return rows;
+  }
+
+  async function saveReportToCloud() {
+    const url = getWebAppUrl();
+    if (!url.startsWith("http")) return configureWebAppUrl();
+
+    const reportNo = ((appState.sheets[1] && appState.sheets[1].reportNo) || document.getElementById("bulkReportNo").value || "TRZ-SDP-2026-001").trim();
+    setCloudStatus("Saving...", "#facc15");
+
+    try {
+      const payload = {
+        reportNo: reportNo,
+        state: appState,
+        summaryRows: buildSummaryRows()
+      };
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+
+      if (result.status === "success") {
+        if (result.photos) {
+          appState.photos = Object.assign(appState.photos, result.photos);
+          saveLocalState();
+          renderSheets();
+        }
+        setCloudStatus("Saved (" + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ")", "#4ade80");
+        refreshCloudReportList();
+      } else {
+        setCloudStatus("Error: " + result.message, "#f87171");
+      }
+    } catch (err) {
+      setCloudStatus("Network error", "#f87171");
+      console.error(err);
+    }
+  }
+
+  async function loadReportFromCloud() {
+    const url = getWebAppUrl();
+    if (!url.startsWith("http")) return configureWebAppUrl();
+
+    const dropdown = document.getElementById("cloudReportList");
+    const reportNo = dropdown.value || prompt("Enter Report No. to load:", "TRZ-SDP-2026-001");
+    if (!reportNo) return;
+
+    setCloudStatus("Loading...", "#facc15");
+    try {
+      const res = await fetch(`${url}?action=load&reportNo=${encodeURIComponent(reportNo.trim())}`);
+      const result = await res.json();
+      if (result.status === "success" && result.data) {
+        appState = Object.assign(appState, result.data);
+        saveLocalState();
+        renderSheets();
+        filterSheets(document.getElementById("sheetFilter").value);
+        setCloudStatus("Loaded " + reportNo, "#4ade80");
+      } else {
+        setCloudStatus(result.message || "Not found", "#f87171");
+      }
+    } catch (err) {
+      setCloudStatus("Load failed", "#f87171");
+      console.error(err);
+    }
+  }
+
+  async function refreshCloudReportList() {
+    const url = getWebAppUrl();
+    if (!url.startsWith("http")) return;
+    try {
+      const res = await fetch(`${url}?action=list`);
+      const result = await res.json();
+      if (result.status === "success" && Array.isArray(result.reports)) {
+        const dropdown = document.getElementById("cloudReportList");
+        const cur = dropdown.value;
+        dropdown.innerHTML = '<option value="">-- Saved Reports --</option>';
+        result.reports.forEach(r => {
+          const opt = document.createElement("option");
+          opt.value = r.reportNo;
+          opt.textContent = `${r.reportNo} (${String(r.lastUpdated).slice(0, 10)})`;
+          dropdown.appendChild(opt);
+        });
+        if (cur) dropdown.value = cur;
+      }
+    } catch (e) { console.warn("Report list error:", e); }
+  }
+
+  function escapeAttr(str) {
+    return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function escapeHtml(str) {
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  // Initialize on page load
+  window.addEventListener("DOMContentLoaded", () => {
+    checkLockState();
+    document.getElementById("bulkDate").value = new Date().toISOString().slice(0, 10);
+    loadLocalState();
+    renderSheets();
+    refreshCloudReportList();
+  });
+</script>
+</body>
+</html>
